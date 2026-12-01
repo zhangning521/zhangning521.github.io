@@ -23,6 +23,8 @@ assert.equal(plainLesson?.name,'1v1','a bare 1v1 title is a course without an im
 assert.equal(plainLesson.mode,'','a bare 1v1 title leaves delivery mode pending');
 assert.equal(model.courseOf({title:'测试学员１Ｖ１ 线上'}).mode,'online');
 assert.equal(model.courseOf({title:'测试线下班 1 V 1'}).mode,'offline');
+const anxinCourse=model.courseOf({title:'安新中学物理2'});
+assert.equal(anxinCourse?.id,'anxin');assert.equal(anxinCourse?.name,'安新中学');assert.equal(anxinCourse?.mode,'online');
 assert.ok(model.courseOf({title:'测试学员1v1沟通'}),'explicit 1v1 titles count as courses');
 assert.equal(model.courseOf({title:'测试学员1v10'}),null);
 assert.equal(model.courseOf({ev:{title:'测试学员1v1'},patch:{courseId:'none'}}),null);
@@ -54,3 +56,4 @@ const valid=lifeContext.tests.validate({version:1,memories:[{id:'a',date:'2026-1
 const tracked=cp.execFileSync('git',['ls-files','--cached','--others','--exclude-standard'],{cwd:root,encoding:'utf8'}).trim().split(/\r?\n/);
 assert.ok(!tracked.some(name=>name.startsWith('private-export/')||name.includes('_feishu_caldav')||name.endsWith('.personal.json')));
 console.log('PASS: script syntax, empty public data, no localhost/credentials/private roster, imported roster and durations, 150-yuan defaults, routes, old album/assets, life backup validation and date calculations, ignored personal export.');
+

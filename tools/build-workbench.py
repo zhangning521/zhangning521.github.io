@@ -7,11 +7,16 @@ s=Path(args.source).read_text(encoding='utf-8')
 s=re.sub(r'(<script id="wb-data" type="application/json">)[\s\S]*?(</script>)',lambda m:m[1]+'\n'+json.dumps({'meta':{'source':'empty'},'settings':{'termStart':'2026-09-01'},'todos':[],'events':[]},ensure_ascii=False)+'\n'+m[2],s,count=1)
 s=s.replace('"wb.teaching.v1"','"kejian.online.v1"').replace('"wb.teaching.calEpoch1"','"kejian.online.calEpoch1"')
 start=s.index('const COURSES = [');end=s.index('const MODE_LABEL',start)
-s=s[:start]+'''let COURSES = [];
+s=s[:start]+'''const SYSTEM_COURSES = [
+  { id: "anxin", name: "安新中学", mode: "online", keys: ["安新"], color: "#3e7a9a" }
+];
+let COURSES = [];
 const COURSE_BY_ID = Object.create(null);
 function refreshCourseRoster(){
   const roster=settings().courseRoster;
-  COURSES=(Array.isArray(roster)?roster:[]).filter(c=>c&&typeof c.id==='string'&&typeof c.name==='string').map(c=>({
+  const configured=Array.isArray(roster)?roster:[];
+  const merged=configured.concat(SYSTEM_COURSES.filter(system=>!configured.some(c=>c&&c.id===system.id)));
+  COURSES=merged.filter(c=>c&&typeof c.id==='string'&&typeof c.name==='string').map(c=>({
     id:c.id,name:c.name.slice(0,100),mode:['offline','online'].includes(c.mode)?c.mode:'',
     keys:(Array.isArray(c.keys)?c.keys:[c.name]).map(String).filter(Boolean),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#218478'
   }));
@@ -91,3 +96,4 @@ if "const openTodos = allTodos()" not in s:
 </style>''')
 (root/'workbench.html').write_text(s,encoding='utf-8')
 print('Built workbench.html with encrypted cloud calendar updates, without embedded personal data or localhost calls.')
+

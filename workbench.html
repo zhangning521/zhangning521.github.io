@@ -742,11 +742,16 @@ const courseTitle = i => i.patch.title || i.ev.title || courseOf(i)?.name || "�
 const locationOf = i => i.venue || i.ev.location || '';
 
 /* ========== 课程分类 ========== */
+const SYSTEM_COURSES = [
+  { id: "anxin", name: "安新中学", mode: "online", keys: ["安新"], color: "#3e7a9a" }
+];
 let COURSES = [];
 const COURSE_BY_ID = Object.create(null);
 function refreshCourseRoster(){
   const roster=settings().courseRoster;
-  COURSES=(Array.isArray(roster)?roster:[]).filter(c=>c&&typeof c.id==='string'&&typeof c.name==='string').map(c=>({
+  const configured=Array.isArray(roster)?roster:[];
+  const merged=configured.concat(SYSTEM_COURSES.filter(system=>!configured.some(c=>c&&c.id===system.id)));
+  COURSES=merged.filter(c=>c&&typeof c.id==='string'&&typeof c.name==='string').map(c=>({
     id:c.id,name:c.name.slice(0,100),mode:['offline','online'].includes(c.mode)?c.mode:'',
     keys:(Array.isArray(c.keys)?c.keys:[c.name]).map(String).filter(Boolean),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#218478'
   }));
@@ -1887,3 +1892,4 @@ try { window.__wbInit(null); } catch(error){ console.error('工作台初始化�
 </script>
 </body>
 </html>
+
